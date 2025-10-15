@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>급식 대기 정보</title>
+  <style>
+    body {
+      font-family: "Pretendard", sans-serif;
+      text-align: center;
+      margin-top: 50px;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    h2 {
+      margin: 10px 0;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      background-color: #4CAF50;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <h1>🍽️ 급식 대기 모니터링</h1>
+  <h2 id="people">현재 인원: </h2>
+  <h2 id="time">예상 소요 시간: </h2>
+
+  <button id="refresh-btn">🔄 새로고침</button>
+
+  <script>
+    const sheetId = "1Rb3YOF2qxQAD_N1c14IFCeSi4bL3tDo81RroSWO2uhM"; // ✅ 네 시트 ID로 교체
+    const sheetName = "Sheet1"; // ✅ 시트 이름
+    const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${sheetName}`;
+
+    // ✅ 데이터를 불러오는 함수
+    function loadData() {
+      document.getElementById("people").innerText = "현재 인원: 불러오는 중...";
+      document.getElementById("time").innerText = "예상 소요 시간: 불러오는 중...";
+
+      fetch(url)
+        .then(res => res.text())
+        .then(csv => {
+          const rows = csv.trim().split("\n").map(r => r.split(","));
+          const A2 = rows[1][0];
+          const B2 = rows[1][1];
+
+          document.getElementById("people").innerText = `현재 인원: ${A2}`;
+          document.getElementById("time").innerText = `예상 소요 시간: ${B2}`;
+        })
+        .catch(err => {
+          console.error("데이터 불러오기 실패:", err);
+          document.getElementById("people").innerText = "현재 인원: 오류 발생";
+          document.getElementById("time").innerText = "예상 소요 시간: 오류 발생";
+        });
+    }
+
+    // ✅ 페이지 처음 열릴 때 자동 실행
+    window.onload = loadData;
+
+    // ✅ 버튼 눌렀을 때도 실행
+    document.getElementById("refresh-btn").addEventListener("click", loadData);
+  </script>
+</body>
+</html>
